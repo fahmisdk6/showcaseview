@@ -36,6 +36,9 @@ class ShowCaseWidget extends StatefulWidget {
   /// Triggered every time on completion of each showcase
   final Function(int?, GlobalKey)? onComplete;
 
+  // Triggered every time user tap dismiss (x) button.
+  final VoidCallback? onDismiss;
+
   /// Whether all showcases will auto sequentially start
   /// having time interval of [autoPlayDelay] .
   ///
@@ -88,6 +91,7 @@ class ShowCaseWidget extends StatefulWidget {
     this.onFinish,
     this.onStart,
     this.onComplete,
+    this.onDismiss,
     this.autoPlay = false,
     this.autoPlayDelay = const Duration(milliseconds: 2000),
     this.enableAutoPlayLock = false,
@@ -237,7 +241,12 @@ class ShowCaseWidgetState extends State<ShowCaseWidget> {
 
   /// Dismiss entire showcase view
   void dismiss() {
-    if (mounted) setState(_cleanupAfterSteps);
+    if (mounted) {
+      setState(() {
+        widget.onDismiss?.call();
+        _cleanupAfterSteps();
+      });
+    }
   }
 
   void _onStart() {
